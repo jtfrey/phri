@@ -1,0 +1,23 @@
+#
+# PHRI Assembler
+#
+add_executable(phri-as)
+target_sources(phri-as
+    PRIVATE
+        phri-as-class.c
+        phri-as-range.c
+        phri-as-logging.c
+        phri-as-str.c
+        phri-as-number.c
+        phri-as-data.c
+        phri-as-array.c
+        phri-as-hashtable.c
+        phri-as-token.c
+        phri-as-expr.c
+        phri-as-rsvdword.c
+        phri-as-scope.c
+        phri-as-srcmgr.c
+        phri-as.c)
+target_link_libraries(phri-as
+    PRIVATE
+        phri)
