@@ -6,13 +6,13 @@
 ;
                     .ORG    $0000
                     
-__MAIN:             MOV.L   R7, __STACK@LSB     ; Set SP to our built-in stack
+__MAIN:             ADR     R7, __STACK         ; Set SP to our built-in stack
                     BR      OVER_STACK          ; Skip over the stack
-__STACK:            DS      16
+__STACK:            .DS     16                  ; 16 bytes for the stack
 
 __STACK_TOP:
-OVER_STACK:         MOV.H   R3, #0x40           ; R3 <= 0x4000 = 1.0
-                    MOV.L   R4, #3              ; R4 <= 0x0003 = n
+OVER_STACK:         MOVZ    R3, #4, ROR#4       ; R3 <= 0x4000 = 1.0
+                    MOVZ    R4, #3              ; R4 <= 0x0003 = n
 
 PI_LOOP:            MOV     R1, R4              ; R1 <= R4 (n)
                     BRL     ONE_OVER_N          ; R1 <= 1 / n
@@ -47,20 +47,20 @@ LOCKUP:             HALT
 ONE_OVER_N:         BITS    R1                  ; Set flags from R1 & 0xFFFF
                     B.EQ    L                   ; The input was 0, just return as-is
                     ;
-                    ; Not zero, check for 11:
+                    ; Not zero, check for 1:
                     ;
                     CMP     R1, #1
                     BR.NE   NOT_ONE
-RETURN_ONE:         MOV.H   R1, #0x40           ; R1 <= 0x4000
+RETURN_ONE:         MOVZ    R1, #4, ROR#4       ; R1 <= 0x4000
                     RET                         ; return(0x4000=1.0)
 NOT_ONE:            PUSH    R2, R3, R4, R5      ; Save registers we clobber
                     
-                    MV0     R3                  ; Set R3.R2 to the remainder…
-                    MOV.L   R2, #2              ; …pre-shifted for the DIV_LOOP
+                    MOV     R3, #0              ; Set R3.R2 to the remainder…
+                    MOVZ    R2, #2              ; …pre-shifted for the DIV_LOOP
 
-                    MV0     R4                  ; Set R4 to the quotient, 0.0
+                    MOV     R4, #0              ; Set R4 to the quotient, 0.0
                     
-                    MOV.L   R5, #14             ; 14 bit positions to process
+                    MOVZ    R5, #14             ; 14 bit positions to process
 
 DIV_LOOP:           ;
                     ; Shift the quotient:
