@@ -181,8 +181,8 @@ While there are no explicit `CMP` or `CMN` modes for multiple registers or short
 | :------------------- | :--------------------------- | :------------------------------------------------------------- |
 | `CMP.R Rx, Ry`       | `SUB R0, Rx, Ry`             | Subtract Ry from Rx, set flags, discard result                 |
 | `CMP.I Rx, #<IMM3>`  | `SUB R0, Rx, #<IMM3>`        | Subtract the 3-bit constant from Rx, set flags, discard result |
-| `CMN.R Rx, Ry`       | `ADD R0, Rx, Ry`             |                                                                |
-| `CMN.I Rx, #<IMM3>`  | `ADD R0, Rx, #<IMM3>`        |                                                                |
+| `CMN.R Rx, Ry`       | `ADD R0, Rx, Ry`             | Add Ry to Rx, set flags, discard result                        |
+| `CMN.I Rx, #<IMM3>`  | `ADD R0, Rx, #<IMM3>`        | Add the 3-bit constant to Rx, set flags, discard result        |
 
 Inverting the bits in a word is a bitwise NOT; this can be effected using an exclusive or with `0xFFFF`.  In other assembly languages a bit-test instruction sets status flags to the values at specific bit indices, which in this ISA can be accompished with an `ANDS` that discards its result and has `R0`/`Z` as it's `Ry` operand.  For bit indices not captured by `ANDS`, bit shift instructions with `R0` as the destination register can be used to non-destructively test an arbitrary bit index.
 

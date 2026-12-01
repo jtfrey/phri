@@ -1,59 +1,70 @@
-__MAIN:             MOV.L   R7, __STACK@LSB
-                    BR      OVER_STACK
-__STACK:            DS      16
-OVER_STACK:         MOV.H   R3, #0x40
-                    MOV.L   R4, #3
-PI_LOOP:            MOV     R1, R4
-                    BRL     ONE_OVER_N
-                    ORS     R0, R1, R0
-                    BR.EQ   LOCKUP
-                    SRCC
-                    SUB     R3, R3, R1
-                    ADD     R1, R4, #2
-                    BRL     ONE_OVER_N
-                    ORS     R0, R1, R0
-                    BR.EQ   LOCKUP
-                    SRCC
-                    ADD     R3, R3, R1
-                    ADDS    R4, #4
-                    BR.PL   PI_LOOP
-LOCKUP:             HALT
-ONE_OVER_N:         BITS    R1
-                    B.EQ    L
-                    CMP     R1, #1
-                    BR.NE   NOT_ONE
-RETURN_ONE:         MOV.H   R1, #0x40
-                    RET
-NOT_ONE:            PUSH    R2, R3, R4, R5
-                    MV0     R3
-                    MOV.L   R2, #2
-                    MV0     R4
-                    MOV.L   R5, #14
-DIV_LOOP:           SRCC
-                    LSL     R4, R4, #1
-                    CMP     R3, R0
-                    BR.NE   ADJUST_REMAINDER
-                    CMP     R2, R1
-                    BR.CS   NEXT_ITERATION
-ADJUST_REMAINDER:   SRCC
-                    SUBS    R2, R2, R1
-                    SUBS    R3, R3, R0
-                    OR      R4, #0b1
-NEXT_ITERATION:     SRCC
-                    SUBS    R5, R5, #1
-                    BR.EQ   EXIT_LOOP
-                    SRCC
-                    LSL     R2, R2, #1
-                    LSL     R3, R3, #1
-                    BR      DIV_LOOP
-EXIT_LOOP:          CMP     R3, R0
-                    BR.NE   ROUND_UP
-                    SRCC
-                    LSL     R2, R2, #1
-                    LSL     R3, R3, #1
-                    CMP     R2, R1
-                    BR.CS   EXIT_FN
-ROUND_UP:           ADD     R4, #1
-EXIT_FN:            MOV     R1, R4
-CLEANUP_FN:         POP     R5, R4, R3, R2
-                    RET
+                            .ORG    $0000
+$0000:  __MAIN:             MOVZ    R7, (__STACK_TOP & 0xFF)                ; ADR     R7, __STACK_TOP
+$0002:                      MOVK    R7, (__STACK_TOP >> 8) & 0xF, ROR#8     ; ADR     R7, __STACK_TOP
+$0004:                      MOVK    R7, (__STACK_TOP >> 12) & 0xF, ROR#4    ; ADR     R7, __STACK_TOP 
+$0006:                      BR      OVER_STACK
+$0008:  __STACK:            .DS     16
+$0018:  __STACK_TOP:
+$0018:  OVER_STACK:         MOVZ    R3, #4, ROR#4
+$001A:                      MOVZ    R4, #3
+$001C:  PI_LOOP:            OR      R1, R4, R0                              ; MOV     R1, R4
+$001E:                      BRL     ONE_OVER_N
+$0020:                      ORS     R0, R1, R0
+$0022:                      BR.EQ   LOCKUP
+$0024:                      SR      AND, McVZ                               ; SRCC
+$0026:                      SUB     R3, R3, R1
+$0028:                      ADD     R1, R4, #2
+$002A:                      BRL     ONE_OVER_N
+$002C:                      ORS     R0, R1, R0
+$002E:                      BR.EQ   LOCKUP
+$0030:                      ADD     R3, R3, R1
+$0032:                      ADD     R4, #4
+$0034:                      BR.PL   PI_LOOP
+$0036:  LOCKUP:             SR      XOR, H                                  ; HALT
+$0038:  ONE_OVER_N:         ANDS    R0, R1, R0                              ; BITS    R1
+$003A:                      B.EQ    L
+$003C:                      SUB     R0, R1, #1                              ; CMP.I   R1, #1
+$003E:                      BR.NE   NOT_ONE
+$0040:  RETURN_ONE:         MOVZ    R1, #4, ROR#4
+$0042:                      B       L                                       ; RET
+$0044:  NOT_ONE:            STO     #-2, [SP], R2                           ; PUSH    R2, R3, R4, R5
+$0046:                      STO     #-2, [SP], R3                           ; PUSH    R2, R3, R4, R5
+$0048:                      STO     #-2, [SP], R4                           ; PUSH    R2, R3, R4, R5
+$004A:                      STO     #-2, [SP], R5                           ; PUSH    R2, R3, R4, R5
+$004C:                      OR      R3, R0, R0                              ; MOV     R3, #0
+$004E:                      MOVZ    R2, #2 
+$0050:                      OR      R4, R0, R0                              ; MOV     R4, #0
+$0052:                      MOVZ    R5, #14
+$0054:  DIV_LOOP:           
+$0054:                      SR      AND, McVZ                               ; SRCC
+$0056:                      LSL     R4, R4, #1
+$0058:                      SUB     R0, R3, R0                              ; CMP.R   R3, R0
+$005A:                      BR.NE   ADJUST_REMAINDER
+$005C:                      SUB     R0, R2, R1                              ; CMP.R   R2, R1
+$005E:                      BR.CS   NEXT_ITERATION
+$0060:  ADJUST_REMAINDER:
+$0060:                      SUB     R2, R2, R1
+$0062:                      SUBC    R3, R3, R0
+$0064:                      OR      R4, #0b1
+$0066:  NEXT_ITERATION:
+$0066:                      SUB     R5, R5, #1
+$0068:                      BR.EQ   EXIT_LOOP
+$006A:                      SR      AND, McVZ                               ; SRCC
+$006C:                      LSL     R2, R2, #1
+$006E:                      LSL     R3, R3, #1
+$0070:                      BR      DIV_LOOP
+$0072:  EXIT_LOOP:
+$0072:                      SUB     R0, R3, R0                              ; CMP.R   R3, R0
+$0074:                      BR.NE   ROUND_UP
+$0076:                      SR      AND, McVZ                               ; SRCC
+$0078:                      LSL     R2, R2, #1
+$007A:                      LSL     R3, R3, #1
+$007C:                      SUB     R0, R2, R1                              ; CMP.R   R2, R1
+$007E:                      BR.CS   EXIT_FN
+$0080:  ROUND_UP:           ADD     R4, #1
+$0082:  EXIT_FN:            OR      R1, R4, R0                              ; MOV     R1, R4
+$0084:  CLEANUP_FN:         LDR     R5, [SP], #+2                           ; POP     R5, R4, R3, R2
+$0086:                      LDR     R4, [SP], #+2                           ; POP     R5, R4, R3, R2
+$0088:                      LDR     R3, [SP], #+2                           ; POP     R5, R4, R3, R2
+$008A:                      LDR     R2, [SP], #+2                           ; POP     R5, R4, R3, R2
+$008C:                      B       L                                       ; RET

@@ -24,9 +24,8 @@ PI_LOOP:            MOV     R1, R4              ; R1 <= R4 (n)
                     BRL     ONE_OVER_N          ; R1 <= 1 / (n+2)
                     ORS     R0, R1, R0          ; R1 (1 / (n+2)) == 0?
                     BR.EQ   LOCKUP              ; Nothing left to introduce into the sum
-                    SRCC                        ; Clear carry
                     ADD     R3, R3, R1          ; R3 <= R3 + R1 = sum + (1 / (n+2))
-                    ADDS    R4, #4              ; R4 <= R4 + 4
+                    ADD     R4, #4              ; R4 <= R4 + 4
                     BR.PL   PI_LOOP             ; So long as we are < 32767, go again
                     
 LOCKUP:             HALT
@@ -49,7 +48,7 @@ ONE_OVER_N:         BITS    R1                  ; Set flags from R1 & 0xFFFF
                     ;
                     ; Not zero, check for 1:
                     ;
-                    CMP     R1, #1
+                    CMP.I   R1, #1
                     BR.NE   NOT_ONE
 RETURN_ONE:         MOVZ    R1, #4, ROR#4       ; R1 <= 0x4000
                     RET                         ; return(0x4000=1.0)
@@ -82,9 +81,8 @@ DIV_LOOP:           ;
 ADJUST_REMAINDER:   ;
                     ; Remainder -= n
                     ;
-                    SRCC                        ; Clear carry
-                    SUBS    R2, R2, R1          ; R2 <= R2 - R1
-                    SUBS    R3, R3, R0          ; R3 <= R3 - (0 + [C])
+                    SUB     R2, R2, R1          ; R2 <= R2 - R1
+                    SUBC    R3, R3, R0          ; R3 <= R3 - (0 + [C])
                     ;
                     ; Set bit 0 in the quotient:
                     ;
@@ -93,8 +91,7 @@ ADJUST_REMAINDER:   ;
 NEXT_ITERATION:     ;
                     ; Decrement iteration count:
                     ;
-                    SRCC                        ; Clear carry
-                    SUBS    R5, R5, #1          ; R5 <= R5 - 1
+                    SUB     R5, R5, #1          ; R5 <= R5 - 1
                     BR.EQ   EXIT_LOOP           ; All done!
                     
                     ;
