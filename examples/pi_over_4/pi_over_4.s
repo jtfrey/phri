@@ -6,7 +6,7 @@
 ;
                     .ORG    $0000
                     
-__MAIN:             ADR     R7, __STACK         ; Set SP to our built-in stack
+__MAIN:             ADR     R7, __STACK_TOP     ; Set SP to our built-in stack
                     BR      OVER_STACK          ; Skip over the stack
 __STACK:            .DS     16                  ; 16 bytes for the stack
 
