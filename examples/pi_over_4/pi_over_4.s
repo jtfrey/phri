@@ -71,12 +71,12 @@ DIV_LOOP:           ;
                     ; Test for remainder (R3.R2) >= n (R1).  The upper word of
                     ; n is implied zero.
                     ;
-                    CMP     R3, R0              ; Is R3 == 0?
+                    CMP.R   R3, R0              ; Is R3 == 0?
                     BR.NE   ADJUST_REMAINDER
                     ;
                     ; Now check if the lower word of the remainder is less than n:
                     ;
-                    CMP     R2, R1              ; R2 == R1 ?
+                    CMP.R   R2, R1              ; R2 == R1 ?
                     BR.CS   NEXT_ITERATION      ; R2 < R1, skip to the next iteration
 
 ADJUST_REMAINDER:   ;
@@ -109,12 +109,12 @@ NEXT_ITERATION:     ;
 EXIT_LOOP:          ;
                     ; Check if the remainder is >= n/2, round-up if so
                     ;
-                    CMP     R3, R0              ; R3 == 0?
+                    CMP.R   R3, R0              ; R3 == 0?
                     BR.NE   ROUND_UP            ; R3 > 0, round-up
                     SRCC
                     LSL     R2, R2, #1          ; R2 <= R2 << 1, bit 15 => [C]arry
                     LSL     R3, R3, #1          ; R3 <= (R3 << 1) | [C]arry
-                    CMP     R2, R1              ; R2 == R1?
+                    CMP.R   R2, R1              ; R2 == R1?
                     BR.CS   EXIT_FN             ; R2 < R1, skip the round-up
 
 ROUND_UP:           ADD     R4, #1              ; R4 <= R4 + 1
