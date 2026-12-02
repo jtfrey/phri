@@ -146,11 +146,10 @@ phri_cpu_execinstr(
                 // For a relative branch, adjust the PC by offset:
                 phri_cpu_pc_adjust(cpu, offset);
             else
-                // Set PSEG:
-                cpu->registers.PSEG = pseg;
-                
                 // For a non-relative branch, set the PC to offset:
                 cpu->registers.PC = offset;
+            // Set PSEG:
+            cpu->registers.PSEG = pseg;
         }
     }
     else {
